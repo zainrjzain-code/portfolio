@@ -1,0 +1,1442 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Muhammad Zain ul Abideen | Robotics &amp; Applied AI Engineer</title>
+<meta name="description" content="Portfolio of Muhammad Zain ul Abideen: ROS 2 Humble Autonomous Systems, Gazebo Simulation, Assistive Computer Vision, and Applied AI Platforms.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<style>
+:root {
+  --cyan: #23e8ff;
+  --cyan-soft: rgba(35, 232, 255, 0.14);
+  --gold: #eab965;
+  --gold-bright: #f8d48d;
+  --gold-soft: rgba(234, 185, 101, 0.15);
+  --emerald: #1ee6a8;
+  --bg: #030812;
+  --bg-elev: rgba(8, 19, 36, 0.72);
+  --bg-card: rgba(9, 21, 40, 0.66);
+  --txt: #eef7ff;
+  --muted: #93b2cc;
+  --border: rgba(145, 206, 255, 0.14);
+  --border-gold: rgba(234, 185, 101, 0.34);
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  font-family: 'Inter', 'Segoe UI', system-ui, sans-serif;
+  background: var(--bg);
+  color: var(--txt);
+  overflow-x: hidden;
+  line-height: 1.6;
+}
+@media (pointer: fine) {
+  body { cursor: none; }
+}
+@media (pointer: coarse) {
+  #cursor-outer, #cursor-inner, #ai-bot { display: none !important; }
+}
+
+/* ===== LUXURY AMBIENT LIGHTING ===== */
+.luxury-lights {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  overflow: hidden;
+}
+.lux-orb {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(110px);
+  opacity: 0.42;
+  animation: orbDrift 18s ease-in-out infinite alternate;
+}
+.lux-orb.gold-top {
+  width: 540px; height: 540px;
+  top: -170px; right: -90px;
+  background: radial-gradient(circle, rgba(234, 185, 101, 0.34), transparent 70%);
+}
+.lux-orb.cyan-left {
+  width: 580px; height: 580px;
+  top: 28%; left: -210px;
+  background: radial-gradient(circle, rgba(35, 232, 255, 0.24), transparent 70%);
+  animation-delay: -6s;
+}
+.lux-orb.gold-mid {
+  width: 480px; height: 480px;
+  bottom: 6%; right: 6%;
+  background: radial-gradient(circle, rgba(212, 158, 72, 0.22), transparent 72%);
+  animation-delay: -11s;
+}
+@keyframes orbDrift {
+  0% { transform: translate3d(0, 0, 0) scale(1); }
+  100% { transform: translate3d(28px, -32px, 0) scale(1.08); }
+}
+
+/* ===== CUSTOM CURSOR & AI FOLLOWER ===== */
+#cursor-outer {
+  position: fixed; width: 34px; height: 34px;
+  border: 1.4px solid rgba(234, 185, 101, 0.75);
+  border-radius: 50%; pointer-events: none; z-index: 9999;
+  transform: translate(-50%, -50%);
+  transition: width .25s, height .25s, border-color .25s, background .25s;
+}
+#cursor-inner {
+  position: fixed; width: 6px; height: 6px;
+  background: var(--cyan);
+  box-shadow: 0 0 10px var(--cyan);
+  border-radius: 50%; pointer-events: none; z-index: 9999;
+  transform: translate(-50%, -50%);
+}
+#canvas3d {
+  position: fixed; inset: 0; width: 100%; height: 100%;
+  z-index: 0; pointer-events: none;
+}
+#ai-bot {
+  position: fixed; pointer-events: none; z-index: 9990;
+  transform: translate(-50%, -50%);
+}
+.bot-svg { filter: drop-shadow(0 0 10px rgba(35, 232, 255, 0.55)); }
+
+/* ===== NAVIGATION ===== */
+nav {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 200;
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 0.9rem 3rem;
+  background: rgba(3, 8, 18, 0.82);
+  backdrop-filter: blur(20px);
+  border-bottom: 1px solid rgba(234, 185, 101, 0.16);
+}
+.nav-logo {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 1.05rem; font-weight: 800;
+  letter-spacing: 2.5px; text-transform: uppercase;
+  background: linear-gradient(90deg, var(--txt), var(--gold-bright), var(--cyan));
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+}
+.nav-links { display: flex; gap: 1.9rem; list-style: none; align-items: center; }
+.nav-links a {
+  color: var(--muted); text-decoration: none;
+  font-size: 0.78rem; font-weight: 600;
+  letter-spacing: 1.7px; text-transform: uppercase;
+  transition: color .25s; position: relative;
+}
+.nav-links a::after {
+  content: ''; position: absolute; bottom: -5px; left: 0; width: 0; height: 1.5px;
+  background: linear-gradient(90deg, var(--gold), var(--cyan));
+  transition: width .28s ease;
+}
+.nav-links a:hover { color: var(--txt); }
+.nav-links a:hover::after { width: 100%; }
+.nav-gh {
+  padding: 0.44rem 1rem;
+  border-radius: 999px;
+  border: 1px solid var(--border-gold);
+  background: rgba(234, 185, 101, 0.08);
+  color: var(--gold-bright) !important;
+}
+.nav-gh::after { display: none; }
+.nav-gh:hover { background: rgba(234, 185, 101, 0.18); }
+
+/* ===== LAYOUT CONTAINERS ===== */
+main { position: relative; z-index: 10; }
+.section-wrap {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 4.4rem 1.8rem;
+}
+.sec-head {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  margin-bottom: 2.3rem;
+}
+.sec-kicker {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.72rem;
+  letter-spacing: 2.6px;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin-bottom: 0.45rem;
+}
+.sec-title {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: clamp(1.75rem, 3.2vw, 2.35rem);
+  font-weight: 800;
+  letter-spacing: -0.5px;
+}
+.sec-title span {
+  background: linear-gradient(90deg, var(--cyan), var(--gold-bright));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+/* ===== HERO ===== */
+#hero {
+  min-height: 92vh;
+  display: flex;
+  align-items: center;
+  padding-top: 6.4rem;
+  padding-bottom: 2.5rem;
+}
+.hero-inner {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 3.8rem; width: 100%;
+}
+.hero-text { flex: 1; max-width: 630px; }
+.hero-badge {
+  display: inline-flex; align-items: center; gap: 0.55rem;
+  font-size: 0.72rem; font-weight: 600; letter-spacing: 2.2px; text-transform: uppercase;
+  color: var(--gold-bright);
+  border: 1px solid var(--border-gold);
+  padding: 0.38rem 1.05rem; border-radius: 999px;
+  margin-bottom: 1.4rem;
+  background: linear-gradient(90deg, rgba(234, 185, 101, 0.1), rgba(35, 232, 255, 0.06));
+  box-shadow: 0 0 28px rgba(234, 185, 101, 0.12);
+}
+.badge-dot {
+  width: 7px; height: 7px; border-radius: 50%;
+  background: var(--emerald);
+  box-shadow: 0 0 10px var(--emerald);
+  animation: pulseg 2.2s infinite;
+}
+.hero-name {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: clamp(2.1rem, 4.4vw, 3.45rem);
+  font-weight: 800; line-height: 1.12;
+  margin-bottom: 0.85rem; letter-spacing: -1px;
+}
+.hero-name .hi {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.82rem; font-weight: 600; color: var(--cyan);
+  letter-spacing: 3px; text-transform: uppercase;
+  display: block; margin-bottom: 0.5rem;
+}
+.hero-name .accent {
+  background: linear-gradient(95deg, #ffffff 10%, var(--cyan) 55%, var(--gold-bright) 100%);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  display: block;
+}
+.hero-title {
+  font-size: 0.96rem; font-weight: 600; color: #c7dff0;
+  margin-bottom: 1.15rem;
+  padding-left: 0.95rem;
+  border-left: 2px solid var(--gold);
+}
+.hero-desc {
+  font-size: 0.93rem; color: var(--muted);
+  line-height: 1.78; margin-bottom: 1.85rem;
+}
+.hero-btns { display: flex; gap: 0.85rem; flex-wrap: wrap; }
+.btn-lux {
+  display: inline-flex; align-items: center; gap: 0.5rem;
+  padding: 0.78rem 1.55rem;
+  background: linear-gradient(135deg, var(--gold-bright), #d69e43);
+  color: #06101e; border: none; border-radius: 10px;
+  font-weight: 800; font-size: 0.82rem; letter-spacing: 0.8px;
+  text-decoration: none; text-transform: uppercase;
+  transition: transform .25s ease, box-shadow .25s ease;
+  box-shadow: 0 8px 26px rgba(234, 185, 101, 0.26);
+}
+.btn-lux:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 32px rgba(234, 185, 101, 0.42);
+}
+.btn-glass {
+  display: inline-flex; align-items: center; gap: 0.5rem;
+  padding: 0.78rem 1.45rem;
+  background: rgba(12, 27, 48, 0.65);
+  color: var(--txt);
+  border: 1px solid rgba(35, 232, 255, 0.32);
+  border-radius: 10px;
+  font-weight: 600; font-size: 0.82rem; letter-spacing: 0.8px;
+  text-decoration: none; text-transform: uppercase;
+  transition: all .25s ease;
+}
+.btn-glass:hover {
+  border-color: var(--cyan);
+  background: rgba(35, 232, 255, 0.11);
+  transform: translateY(-2px);
+}
+
+/* ===== HERO PORTRAIT ===== */
+.hero-photo { position: relative; flex-shrink: 0; }
+.photo-wrap { width: 288px; height: 288px; position: relative; }
+.photo-glow {
+  position: absolute; inset: -34px; border-radius: 50%;
+  background: radial-gradient(circle, rgba(234, 185, 101, 0.22), rgba(35, 232, 255, 0.12) 50%, transparent 72%);
+  z-index: 1; animation: glowpulse 4s ease-in-out infinite;
+}
+.photo-ring-outer {
+  position: absolute; inset: -15px; border-radius: 50%;
+  border: 1px dashed rgba(234, 185, 101, 0.42);
+  animation: spin 26s linear infinite;
+}
+.photo-ring-mid {
+  position: absolute; inset: -6px; border-radius: 50%;
+  background: conic-gradient(var(--gold-bright), transparent 35%, var(--cyan), transparent 78%, var(--gold));
+  animation: spin 8s linear infinite;
+}
+.photo-ring-inner {
+  position: absolute; inset: -2px; border-radius: 50%; background: var(--bg);
+}
+.photo-img {
+  width: 288px; height: 288px; border-radius: 50%;
+  object-fit: cover; object-position: top center;
+  display: block; position: relative; z-index: 2;
+  border: 2px solid rgba(234, 185, 101, 0.25);
+}
+.status-pill {
+  position: absolute; bottom: 8px; left: 50%; transform: translateX(-50%);
+  background: rgba(6, 20, 34, 0.9);
+  border: 1px solid rgba(30, 230, 168, 0.5);
+  border-radius: 999px; padding: 0.3rem 0.95rem;
+  font-size: 0.68rem; font-weight: 700; color: var(--emerald);
+  letter-spacing: 1.8px; white-space: nowrap; z-index: 3;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
+}
+
+/* ===== COMPACT METRICS STRIP ===== */
+.stats-strip {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1.1rem;
+  margin-top: 0.5rem;
+}
+.stat-card {
+  background: var(--bg-card);
+  backdrop-filter: blur(14px);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 1.25rem 1.1rem;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+  transition: transform .28s ease, border-color .28s ease;
+}
+.stat-card::before {
+  content: ''; position: absolute; top: 0; left: 15%; right: 15%; height: 1.5px;
+  background: linear-gradient(90deg, transparent, var(--gold), var(--cyan), transparent);
+}
+.stat-card:hover {
+  transform: translateY(-4px);
+  border-color: var(--border-gold);
+}
+.stat-num {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 1.95rem; font-weight: 800;
+  background: linear-gradient(90deg, var(--txt), var(--gold-bright));
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+}
+.stat-lbl { font-size: 0.76rem; color: var(--muted); margin-top: 0.25rem; }
+
+/* ===== FILTER BAR ===== */
+.filter-bar {
+  display: flex; justify-content: center; gap: 0.6rem; flex-wrap: wrap;
+  margin-bottom: 2rem;
+}
+.fbtn {
+  padding: 0.48rem 1.1rem;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: rgba(9, 21, 40, 0.65);
+  color: var(--muted);
+  font-size: 0.76rem; font-weight: 600; letter-spacing: 0.8px;
+  cursor: pointer; transition: all .22s ease;
+}
+.fbtn:hover, .fbtn.active {
+  color: #06101e;
+  border-color: var(--gold-bright);
+  background: linear-gradient(135deg, var(--gold-bright), var(--cyan));
+  font-weight: 700;
+}
+
+/* ===== FLAGSHIP PROJECT CARDS (WITH VIDEO, POSTER & FLOWCHART) ===== */
+.flagship-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 1.55rem;
+}
+.pcard {
+  position: relative;
+  background: var(--bg-card);
+  backdrop-filter: blur(18px);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  transition: transform .35s cubic-bezier(.2,.8,.2,1), border-color .35s ease, box-shadow .35s ease;
+}
+.pcard::after {
+  content: '';
+  position: absolute; inset: 0; pointer-events: none;
+  background: radial-gradient(520px circle at var(--mx, 50%) var(--my, 0%), rgba(234, 185, 101, 0.09), transparent 45%);
+  opacity: 0; transition: opacity .3s;
+}
+.pcard:hover {
+  transform: translateY(-6px);
+  border-color: var(--border-gold);
+  box-shadow: 0 20px 48px rgba(0, 0, 0, 0.55), 0 0 32px rgba(234, 185, 101, 0.09);
+}
+.pcard:hover::after { opacity: 1; }
+
+.pmedia {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  background: #050d1a;
+  border-bottom: 1px solid var(--border);
+  overflow: hidden;
+}
+.pmedia video, .pmedia img {
+  width: 100%; height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.media-badge {
+  position: absolute; top: 11px; left: 11px; z-index: 4;
+  padding: 0.26rem 0.72rem;
+  border-radius: 999px;
+  background: rgba(3, 10, 22, 0.84);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(234, 185, 101, 0.42);
+  color: var(--gold-bright);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.67rem; font-weight: 600; letter-spacing: 0.8px;
+}
+.play-overlay {
+  position: absolute; right: 12px; bottom: 12px; z-index: 4;
+  display: inline-flex; align-items: center; gap: 0.42rem;
+  padding: 0.42rem 0.88rem;
+  border-radius: 999px;
+  background: rgba(4, 13, 26, 0.88);
+  border: 1px solid rgba(35, 232, 255, 0.5);
+  color: var(--cyan);
+  font-size: 0.72rem; font-weight: 700;
+  cursor: pointer;
+  transition: all .22s ease;
+}
+.play-overlay:hover {
+  background: var(--cyan);
+  color: #04101f;
+}
+
+.pbody {
+  padding: 1.45rem 1.55rem 1.5rem;
+  display: flex; flex-direction: column; flex: 1;
+}
+.ptitle-row {
+  display: flex; justify-content: space-between; align-items: flex-start;
+  gap: 0.75rem; margin-bottom: 0.55rem;
+}
+.ptitle {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 1.14rem; font-weight: 800; color: var(--txt);
+}
+.pdesc {
+  font-size: 0.84rem; color: var(--muted); line-height: 1.68;
+  margin-bottom: 1rem;
+}
+.ptags {
+  display: flex; flex-wrap: wrap; gap: 0.38rem;
+  margin-bottom: 1.15rem; margin-top: auto;
+}
+.ptag {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.68rem;
+  padding: 0.22rem 0.62rem;
+  border-radius: 6px;
+  background: rgba(35, 232, 255, 0.07);
+  border: 1px solid rgba(35, 232, 255, 0.18);
+  color: #bcefff;
+}
+
+.pactions {
+  display: flex; flex-wrap: wrap; gap: 0.55rem;
+  padding-top: 0.95rem;
+  border-top: 1px solid rgba(145, 206, 255, 0.1);
+}
+.act-btn {
+  display: inline-flex; align-items: center; gap: 0.42rem;
+  padding: 0.48rem 0.92rem;
+  border-radius: 8px;
+  font-size: 0.75rem; font-weight: 700;
+  text-decoration: none; cursor: pointer;
+  transition: all .22s ease;
+}
+.act-gh {
+  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  color: var(--txt);
+}
+.act-gh:hover {
+  border-color: var(--gold-bright);
+  color: var(--gold-bright);
+  background: rgba(234, 185, 101, 0.11);
+}
+.act-flow {
+  background: rgba(234, 185, 101, 0.11);
+  border: 1px solid rgba(234, 185, 101, 0.38);
+  color: var(--gold-bright);
+}
+.act-flow:hover {
+  background: rgba(234, 185, 101, 0.22);
+}
+.act-live {
+  background: rgba(30, 230, 168, 0.12);
+  border: 1px solid rgba(30, 230, 168, 0.42);
+  color: var(--emerald);
+}
+.act-live:hover {
+  background: rgba(30, 230, 168, 0.22);
+}
+
+/* ===== COMPACT ADDITIONAL PROJECTS GRID ===== */
+.compact-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 1.15rem;
+  margin-top: 1.5rem;
+}
+.ccard-sm {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 1.3rem 1.35rem;
+  display: flex; flex-direction: column;
+  transition: transform .28s ease, border-color .28s ease;
+}
+.ccard-sm:hover {
+  transform: translateY(-4px);
+  border-color: rgba(35, 232, 255, 0.4);
+}
+.ccard-sm .sm-kicker {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.66rem; color: var(--gold);
+  text-transform: uppercase; letter-spacing: 1.4px;
+  margin-bottom: 0.35rem;
+}
+.ccard-sm h3 {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 0.98rem; font-weight: 700; margin-bottom: 0.45rem;
+}
+.ccard-sm p {
+  font-size: 0.8rem; color: var(--muted); line-height: 1.62;
+  margin-bottom: 0.9rem; flex: 1;
+}
+
+/* ===== SKILLS MATRIX ===== */
+.skills-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1.1rem;
+}
+.sg {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 1.3rem;
+  transition: border-color .28s ease, transform .28s ease;
+}
+.sg:hover {
+  border-color: var(--border-gold);
+  transform: translateY(-3px);
+}
+.sg-title {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.71rem; font-weight: 600;
+  text-transform: uppercase; letter-spacing: 1.6px;
+  color: var(--gold-bright); margin-bottom: 0.85rem;
+}
+.stag {
+  display: inline-block;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(145, 206, 255, 0.16);
+  color: var(--txt); font-size: 0.75rem;
+  padding: 0.24rem 0.64rem; border-radius: 999px;
+  margin: 0.18rem;
+}
+
+/* ===== EXPERIENCE & EDUCATION TWO COLUMN ===== */
+.exp-edu-grid {
+  display: grid;
+  grid-template-columns: 1.1fr 0.9fr;
+  gap: 1.4rem;
+}
+.panel-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  padding: 1.55rem;
+}
+.panel-label {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.72rem; color: var(--gold);
+  letter-spacing: 2px; text-transform: uppercase;
+  margin-bottom: 1.1rem;
+}
+.exp-item {
+  padding-bottom: 1.15rem;
+  margin-bottom: 1.15rem;
+  border-bottom: 1px solid rgba(145, 206, 255, 0.1);
+}
+.exp-item:last-child { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
+.exp-top {
+  display: flex; justify-content: space-between; align-items: baseline;
+  gap: 0.6rem; flex-wrap: wrap;
+}
+.exp-role { font-weight: 700; font-size: 0.96rem; color: var(--txt); }
+.exp-date { font-family: 'JetBrains Mono', monospace; font-size: 0.7rem; color: var(--cyan); }
+.exp-org { font-size: 0.83rem; color: var(--gold-bright); margin: 0.18rem 0 0.45rem; }
+.exp-desc { font-size: 0.81rem; color: var(--muted); line-height: 1.62; }
+
+/* ===== CONTACT BAR ===== */
+.contact-banner {
+  background: linear-gradient(135deg, rgba(12, 26, 48, 0.86), rgba(9, 19, 36, 0.92));
+  border: 1px solid var(--border-gold);
+  border-radius: 22px;
+  padding: 2.3rem 2rem;
+  text-align: center;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+}
+.contact-links {
+  display: flex; justify-content: center; gap: 0.85rem; flex-wrap: wrap;
+  margin-top: 1.35rem;
+}
+.clink {
+  display: inline-flex; align-items: center; gap: 0.5rem;
+  padding: 0.65rem 1.2rem;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: rgba(255, 255, 255, 0.03);
+  color: var(--txt); text-decoration: none; font-size: 0.8rem;
+  transition: all .24s ease;
+}
+.clink:hover {
+  border-color: var(--gold-bright);
+  color: var(--gold-bright);
+  transform: translateY(-2px);
+}
+
+footer {
+  position: relative; z-index: 10;
+  text-align: center; padding: 1.8rem;
+  border-top: 1px solid rgba(145, 206, 255, 0.1);
+  color: var(--muted); font-size: 0.76rem;
+}
+
+/* ===== MODAL (ARCHITECTURE FLOWCHARTS & CINEMA VIDEO) ===== */
+.modal-backdrop {
+  position: fixed; inset: 0; z-index: 1000;
+  background: rgba(2, 7, 16, 0.86);
+  backdrop-filter: blur(14px);
+  display: none; align-items: center; justify-content: center;
+  padding: 1.4rem;
+}
+.modal-backdrop.open { display: flex; animation: fadeIn .22s ease; }
+.modal-box {
+  background: #071324;
+  border: 1px solid var(--border-gold);
+  border-radius: 20px;
+  max-width: 980px; width: 100%;
+  max-height: 90vh; overflow-y: auto;
+  padding: 1.5rem 1.7rem;
+  box-shadow: 0 25px 70px rgba(0, 0, 0, 0.75), 0 0 40px rgba(234, 185, 101, 0.14);
+}
+.modal-head {
+  display: flex; justify-content: space-between; align-items: center;
+  gap: 1rem; margin-bottom: 1.1rem;
+  padding-bottom: 0.8rem;
+  border-bottom: 1px solid rgba(145, 206, 255, 0.12);
+}
+.modal-title {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 1.15rem; font-weight: 800; color: var(--gold-bright);
+}
+.modal-close {
+  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid var(--border);
+  color: var(--txt); border-radius: 8px;
+  padding: 0.35rem 0.75rem; font-size: 0.8rem; font-weight: 700;
+  cursor: pointer;
+}
+.modal-close:hover { border-color: var(--gold); color: var(--gold); }
+.flow-wrap svg { width: 100%; height: auto; display: block; border-radius: 12px; }
+.flow-caption {
+  margin-top: 0.9rem; font-size: 0.82rem; color: var(--muted); line-height: 1.65;
+}
+.modal-video {
+  width: 100%; border-radius: 12px; background: #000; max-height: 72vh;
+}
+
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes pulseg {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(30, 230, 168, 0.55); }
+  50% { box-shadow: 0 0 0 7px rgba(30, 230, 168, 0); }
+}
+@keyframes glowpulse { 0%, 100% { opacity: .65; } 50% { opacity: 1; } }
+.fade-in { opacity: 0; transform: translateY(26px); transition: opacity .65s ease, transform .65s ease; }
+.fade-in.visible { opacity: 1; transform: translateY(0); }
+
+@media (max-width: 960px) {
+  .flagship-grid, .exp-edu-grid { grid-template-columns: 1fr; }
+  .skills-grid, .stats-strip { grid-template-columns: repeat(2, 1fr); }
+  .hero-inner { flex-direction: column-reverse; text-align: center; gap: 2.2rem; }
+  .hero-btns { justify-content: center; }
+  .hero-title { border-left: none; padding-left: 0; }
+}
+@media (max-width: 640px) {
+  nav { padding: 0.85rem 1.2rem; }
+  .nav-links { display: none; }
+  .skills-grid, .stats-strip { grid-template-columns: 1fr; }
+  .photo-wrap, .photo-img { width: 220px; height: 220px; }
+}
+</style>
+</head>
+<body>
+
+<div class="luxury-lights">
+  <div class="lux-orb gold-top"></div>
+  <div class="lux-orb cyan-left"></div>
+  <div class="lux-orb gold-mid"></div>
+</div>
+
+<div id="cursor-outer"></div>
+<div id="cursor-inner"></div>
+
+<div id="ai-bot">
+  <svg class="bot-svg" width="48" height="48" viewBox="0 0 54 54" fill="none">
+    <rect x="10" y="14" width="34" height="26" rx="7" fill="rgba(6,18,34,0.85)" stroke="#eab965" stroke-width="1.5"/>
+    <circle cx="20" cy="25" r="4" fill="none" stroke="#23e8ff" stroke-width="1.4"/>
+    <circle cx="34" cy="25" r="4" fill="none" stroke="#23e8ff" stroke-width="1.4"/>
+    <circle id="pupil-l" cx="20" cy="25" r="2" fill="#23e8ff"/>
+    <circle id="pupil-r" cx="34" cy="25" r="2" fill="#23e8ff"/>
+    <rect x="19" y="33" width="16" height="2.6" rx="1.3" fill="#eab965" opacity="0.85"/>
+    <line x1="27" y1="14" x2="27" y2="6" stroke="#eab965" stroke-width="1.5"/>
+    <circle cx="27" cy="4" r="2.4" fill="#23e8ff"/>
+  </svg>
+</div>
+
+<canvas id="canvas3d"></canvas>
+
+<nav>
+  <div class="nav-logo">MZ // ROBOTICS &amp; AI</div>
+  <ul class="nav-links">
+    <li><a href="#hero">Overview</a></li>
+    <li><a href="#projects">Projects</a></li>
+    <li><a href="#skills">Stack</a></li>
+    <li><a href="#experience">Experience</a></li>
+    <li><a href="#contact">Contact</a></li>
+    <li><a href="https://github.com/zainrjzain-code" target="_blank" rel="noopener" class="nav-gh">GitHub Profile &#8599;</a></li>
+  </ul>
+</nav>
+
+<main>
+  <!-- HERO -->
+  <section id="hero" class="section-wrap">
+    <div style="width:100%">
+      <div class="hero-inner">
+        <div class="hero-text">
+          <div class="hero-badge"><span class="badge-dot"></span>Available for Global Remote Roles &amp; Internships</div>
+          <h1 class="hero-name">
+            <span class="hi">Robotics &amp; Applied AI Engineer</span>
+            Muhammad <span class="accent">Zain ul Abideen</span>
+          </h1>
+          <p class="hero-title">ROS 2 Humble Autonomy &nbsp;&bull;&nbsp; Gazebo Simulation &nbsp;&bull;&nbsp; Edge Computer Vision</p>
+          <p class="hero-desc">
+            Designing modular ROS 2 safety architectures, real time sensor health diagnostics, wearable assistive vision hardware on ESP32 CAM, and multilingual AI platforms. Based in Lahore, Pakistan and collaborating across global time zones.
+          </p>
+          <div class="hero-btns">
+            <a href="#projects" class="btn-lux">Explore Flagship Systems</a>
+            <a href="https://github.com/zainrjzain-code" target="_blank" rel="noopener" class="btn-glass">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.09 3.29 9.4 7.86 10.92.58.11.79-.25.79-.56v-2.01c-3.2.7-3.88-1.37-3.88-1.37-.52-1.33-1.28-1.68-1.28-1.68-1.05-.71.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.76 2.7 1.25 3.36.96.1-.75.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.28 1.18-3.09-.12-.29-.51-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11.02 11.02 0 0 1 5.78 0c2.2-1.49 3.16-1.18 3.16-1.18.63 1.59.24 2.76.12 3.05.74.81 1.18 1.83 1.18 3.09 0 4.41-2.69 5.38-5.26 5.67.41.36.78 1.06.78 2.14v3.17c0 .31.21.68.8.56A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"/></svg>
+              GitHub Repositories
+            </a>
+            <a href="#contact" class="btn-glass">Direct Contact</a>
+          </div>
+        </div>
+        <div class="hero-photo">
+          <div class="photo-wrap">
+            <div class="photo-glow"></div>
+            <div class="photo-ring-outer"></div>
+            <div class="photo-ring-mid"></div>
+            <div class="photo-ring-inner"></div>
+            <img class="photo-img" src="assets/profile.jpg" alt="Muhammad Zain ul Abideen">
+            <div class="status-pill">&#9679; OPEN TO WORK</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="stats-strip fade-in" style="margin-top:3.1rem">
+        <div class="stat-card"><div class="stat-num">9+</div><div class="stat-lbl">Verified Engineering Repositories</div></div>
+        <div class="stat-card"><div class="stat-num">300+</div><div class="stat-lbl">Global Robotics Startups Analyzed</div></div>
+        <div class="stat-card"><div class="stat-num">70</div><div class="stat-lbl">Nations Tracked on Ummah Watch</div></div>
+        <div class="stat-card"><div class="stat-num">100%</div><div class="stat-lbl">Simulation &amp; Fault Tested Pipelines</div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PROJECTS -->
+  <section id="projects" class="section-wrap">
+    <div class="sec-head fade-in">
+      <span class="sec-kicker">Verified Real Systems &amp; Live Simulations</span>
+      <h2 class="sec-title">Flagship <span>Engineering Portfolio</span></h2>
+    </div>
+
+    <div class="filter-bar fade-in">
+      <button class="fbtn active" data-filter="all">All Systems</button>
+      <button class="fbtn" data-filter="ros2">ROS 2 &amp; Gazebo</button>
+      <button class="fbtn" data-filter="vision">Edge Vision &amp; IoT</button>
+      <button class="fbtn" data-filter="ai">AI Platforms &amp; Deep Learning</button>
+    </div>
+
+    <div class="flagship-grid fade-in">
+      <!-- 1. ROS 2 Robot Safety & Obstacle Avoidance -->
+      <article class="pcard" data-cat="ros2">
+        <div class="pmedia">
+          <span class="media-badge">ROS 2 HUMBLE &bull; GAZEBO LIDAR SIM</span>
+          <video muted loop playsinline preload="metadata" poster="assets/safety_poster.png" onmouseenter="this.play()" onmouseleave="this.pause()">
+            <source src="assets/robot_safety_demo.mp4" type="video/mp4">
+          </video>
+          <button class="play-overlay" onclick="openVideoModal('ROS 2 Robot Safety &amp; Obstacle Avoidance (Gazebo Classic)', 'assets/robot_safety_demo.mp4')">&#9654; Full Simulation</button>
+        </div>
+        <div class="pbody">
+          <div class="ptitle-row">
+            <h3 class="ptitle">ROS 2 Robot Safety &amp; Obstacle Avoidance</h3>
+          </div>
+          <p class="pdesc">
+            Modular 3 node ROS 2 collision prevention layer for a 4WD differential drive mobile robot in Gazebo Classic 11. Evaluates real time 2D LiDAR scans, distinguishes valid open space rays from sensor errors, and gates velocity commands into verified STOP, SLOW, and ALLOW states at 10 Hz with monotonic watchdogs.
+          </p>
+          <div class="ptags">
+            <span class="ptag">ROS 2 Humble</span>
+            <span class="ptag">rclpy</span>
+            <span class="ptag">2D LiDAR</span>
+            <span class="ptag">Gazebo Classic 11</span>
+            <span class="ptag">URDF Xacro</span>
+            <span class="ptag">Custom Msg</span>
+          </div>
+          <div class="pactions">
+            <a href="https://github.com/zainrjzain-code/ros2-robot-safety-obstacle-avoidance" target="_blank" rel="noopener" class="act-btn act-gh">GitHub Repo &#8599;</a>
+            <button class="act-btn act-flow" onclick="openFlowModal('safety')">Architecture Flowchart</button>
+            <button class="act-btn act-live" onclick="openVideoModal('ROS 2 Robot Safety &amp; Obstacle Avoidance (Gazebo Classic)', 'assets/robot_safety_demo.mp4')">&#9654; Watch Robot</button>
+          </div>
+        </div>
+      </article>
+
+      <!-- 2. ROS 2 Robot Health Monitor -->
+      <article class="pcard" data-cat="ros2">
+        <div class="pmedia">
+          <span class="media-badge">ROS 2 HUMBLE &bull; FAULT DIAGNOSTICS</span>
+          <video muted loop playsinline preload="metadata" poster="assets/health_poster.png" onmouseenter="this.play()" onmouseleave="this.pause()">
+            <source src="assets/robot_health_demo.mp4" type="video/mp4">
+          </video>
+          <button class="play-overlay" onclick="openVideoModal('ROS 2 Robot Health Monitor &amp; Live Fault Detection', 'assets/robot_health_demo.mp4')">&#9654; Full Simulation</button>
+        </div>
+        <div class="pbody">
+          <div class="ptitle-row">
+            <h3 class="ptitle">ROS 2 Robot Health Monitoring System</h3>
+          </div>
+          <p class="pdesc">
+            Multi package ROS 2 sensor diagnostic system watching LiDAR, IMU, wheel joint states, and RGB camera freshness on a simulated mobile robot. Combines custom RobotHealth.msg continuous 2 Hz publishing, asynchronous GetRobotHealth.srv diagnostics, and 2.0s monotonic timeout fault detection.
+          </p>
+          <div class="ptags">
+            <span class="ptag">ROS 2 Humble</span>
+            <span class="ptag">Custom .msg / .srv</span>
+            <span class="ptag">Sensor QoS</span>
+            <span class="ptag">Fault Injection</span>
+            <span class="ptag">ament_cmake</span>
+          </div>
+          <div class="pactions">
+            <a href="https://github.com/zainrjzain-code/ros2-robot-health-monitor" target="_blank" rel="noopener" class="act-btn act-gh">GitHub Repo &#8599;</a>
+            <button class="act-btn act-flow" onclick="openFlowModal('health')">Architecture Flowchart</button>
+            <button class="act-btn act-live" onclick="openVideoModal('ROS 2 Robot Health Monitor &amp; Live Fault Detection', 'assets/robot_health_demo.mp4')">&#9654; Watch Simulation</button>
+          </div>
+        </div>
+      </article>
+
+      <!-- 3. BlindAssist AI Smart Glasses -->
+      <article class="pcard" data-cat="vision">
+        <div class="pmedia">
+          <span class="media-badge">ESP32 CAM &bull; YOLOV8 &bull; URDU TTS</span>
+          <video muted loop playsinline preload="metadata" poster="assets/blind_assist_poster.jpg" onmouseenter="this.play()" onmouseleave="this.pause()">
+            <source src="assets/blind_assist_demo.mp4" type="video/mp4">
+          </video>
+          <button class="play-overlay" onclick="openVideoModal('BlindAssist AI Smart Glasses (With Offline Piper Urdu Voice)', 'assets/blind_assist_demo.mp4')">&#9654; Play With Audio</button>
+        </div>
+        <div class="pbody">
+          <div class="ptitle-row">
+            <h3 class="ptitle">BlindAssist AI Smart Glasses</h3>
+          </div>
+          <p class="pdesc">
+            Assistive vision prototype combining an ESP32 CAM wireless OV2640 frame server with bilateral CLAHE image enhancement, YOLOv8s Worldv2 tracking, Temporal Scene Graph risk planning, 100% offline Piper Urdu neural voice guidance, and a FastAPI WebSocket to Android Bluetooth companion app.
+          </p>
+          <div class="ptags">
+            <span class="ptag">ESP32 CAM</span>
+            <span class="ptag">YOLOv8 Worldv2</span>
+            <span class="ptag">Scene Graph</span>
+            <span class="ptag">Offline Urdu TTS</span>
+            <span class="ptag">FastAPI</span>
+            <span class="ptag">React Native</span>
+          </div>
+          <div class="pactions">
+            <a href="https://github.com/zainrjzain-code/blind_assist_glasses" target="_blank" rel="noopener" class="act-btn act-gh">GitHub Repo &#8599;</a>
+            <button class="act-btn act-flow" onclick="openFlowModal('blind')">Architecture Flowchart</button>
+            <button class="act-btn act-live" onclick="openVideoModal('BlindAssist AI Smart Glasses (With Offline Piper Urdu Voice)', 'assets/blind_assist_demo.mp4')">&#9654; Urdu Voice Demo</button>
+          </div>
+        </div>
+      </article>
+
+      <!-- 4. Ummah Watch Observatory -->
+      <article class="pcard" data-cat="ai">
+        <div class="pmedia">
+          <span class="media-badge">3D OBSERVATORY &bull; 70 COMMUNITIES</span>
+          <video muted loop playsinline preload="metadata" poster="assets/ummah_watch_poster.jpg" onmouseenter="this.play()" onmouseleave="this.pause()">
+            <source src="assets/ummah_watch_demo.mp4" type="video/mp4">
+          </video>
+          <button class="play-overlay" onclick="openVideoModal('Ummah Watch Global Intelligence &amp; Action Observatory', 'assets/ummah_watch_demo.mp4')">&#9654; Watch Film</button>
+        </div>
+        <div class="pbody">
+          <div class="ptitle-row">
+            <h3 class="ptitle">Ummah Watch Global Observatory</h3>
+          </div>
+          <p class="pdesc">
+            Multilingual intelligence and constructive action platform covering 57 Muslim majority nations and 13 minority communities in 4 languages. Features an interactive 3D orthographic globe, live humanitarian RSS wire, 70 country synergy matcher, and KYB verified support exchange.
+          </p>
+          <div class="ptags">
+            <span class="ptag">3D Globe UI</span>
+            <span class="ptag">Python Serverless</span>
+            <span class="ptag">Supabase RLS</span>
+            <span class="ptag">RBAC Security</span>
+            <span class="ptag">4 Languages RTL</span>
+          </div>
+          <div class="pactions">
+            <a href="https://ummah-watch.vercel.app" target="_blank" rel="noopener" class="act-btn act-live">Live Platform &#8599;</a>
+            <a href="https://github.com/zainrjzain-code/ummah-watch" target="_blank" rel="noopener" class="act-btn act-gh">GitHub Repo &#8599;</a>
+            <button class="act-btn act-flow" onclick="openFlowModal('ummah')">Architecture Flowchart</button>
+          </div>
+        </div>
+      </article>
+    </div>
+
+    <!-- COMPACT SECONDARY PROJECTS -->
+    <div class="compact-grid fade-in">
+      <div class="ccard-sm" data-cat="ai">
+        <div class="sm-kicker">Trilingual Legal AI &bull; Next.js</div>
+        <h3>HAQ Pakistan AI</h3>
+        <p>17 module citizen rights platform providing human verified Federal and Punjab statutory guidance, PII redaction, helpline directory, and formal Urdu and English complaint drafting.</p>
+        <div><a href="https://github.com/zainrjzain-code/haq-pakistan-ai-" target="_blank" rel="noopener" class="act-btn act-gh">GitHub Repo &#8599;</a></div>
+      </div>
+
+      <div class="ccard-sm" data-cat="ai">
+        <div class="sm-kicker">PyTorch &bull; Transformers &bull; 9 Tasks</div>
+        <h3>Multi Modal ML Benchmark Suite</h3>
+        <p>Nine leak free ML and DL pipelines covering MarianMT English to Urdu translation, T5 news summarization, EfficientNet B0 plus LSTM image captioning, and clinical classification.</p>
+        <div><a href="https://github.com/zainrjzain-code/AI101-ML-Assignment-70177771" target="_blank" rel="noopener" class="act-btn act-gh">GitHub Repo &#8599;</a></div>
+      </div>
+
+      <div class="ccard-sm" data-cat="ai">
+        <div class="sm-kicker">PyTorch LSTM &bull; MIT 6.S191</div>
+        <h3>Symbolic Music Generation</h3>
+        <p>Character level 3 layer LSTM network trained from scratch for ABC notation synthesis using custom sliding window batching, early stopping, and temperature controlled sampling.</p>
+        <div style="display:flex;gap:.45rem;flex-wrap:wrap">
+          <a href="https://github.com/zainrjzain-code/music-generation-mit" target="_blank" rel="noopener" class="act-btn act-gh">GitHub Repo &#8599;</a>
+          <a href="https://colab.research.google.com/drive/1zz0M52hQjl8zL-Z1iA6yYYnYlKmyCzv-?authuser=1#scrollTo=vm2-53eRys_L" target="_blank" rel="noopener" class="act-btn act-flow">Colab &#8599;</a>
+        </div>
+      </div>
+
+      <div class="ccard-sm" data-cat="vision">
+        <div class="sm-kicker">Arduino C++ &bull; Embedded Actuation</div>
+        <h3>Autonomous Fire Suppression</h3>
+        <p>Real time embedded safety controller integrating flame sensing, servo aiming, relay switching, and water pump actuation for rapid physical hazard response.</p>
+        <div><a href="https://drive.google.com/file/d/1K1CsZa3I9TyO_-iQREK8VSpCNxGKC79X/view?usp=sharing" target="_blank" rel="noopener" class="act-btn act-live">Hardware Demo &#8599;</a></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TECHNICAL STACK -->
+  <section id="skills" class="section-wrap" style="padding-top:2rem">
+    <div class="sec-head fade-in">
+      <span class="sec-kicker">Core Engineering Capabilities</span>
+      <h2 class="sec-title">Technical <span>Stack</span></h2>
+    </div>
+    <div class="skills-grid fade-in">
+      <div class="sg">
+        <div class="sg-title">Robotics &amp; Simulation</div>
+        <span class="stag">ROS 2 Humble</span><span class="stag">rclpy</span><span class="stag">Gazebo Classic 11</span><span class="stag">URDF &amp; Xacro</span><span class="stag">2D LiDAR</span><span class="stag">Custom .msg / .srv</span><span class="stag">Sensor QoS</span><span class="stag">colcon</span>
+      </div>
+      <div class="sg">
+        <div class="sg-title">Vision &amp; Deep Learning</div>
+        <span class="stag">PyTorch</span><span class="stag">YOLOv8 Worldv2</span><span class="stag">OpenCV</span><span class="stag">Scene Graphs</span><span class="stag">Transformers</span><span class="stag">Piper Neural TTS</span><span class="stag">Scikit Learn</span><span class="stag">LightGBM</span>
+      </div>
+      <div class="sg">
+        <div class="sg-title">Embedded &amp; Cloud</div>
+        <span class="stag">ESP32 CAM</span><span class="stag">Arduino C++</span><span class="stag">Python</span><span class="stag">FastAPI</span><span class="stag">WebSockets</span><span class="stag">Next.js</span><span class="stag">Supabase SQL</span><span class="stag">React Native</span>
+      </div>
+      <div class="sg">
+        <div class="sg-title">Workflow &amp; Verification</div>
+        <span class="stag">Ubuntu 22.04</span><span class="stag">Docker</span><span class="stag">n8n Multi Agent</span><span class="stag">Power BI</span><span class="stag">Git &amp; GitHub</span><span class="stag">Watchdog Timers</span><span class="stag">Fault Injection</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- EXPERIENCE & EDUCATION -->
+  <section id="experience" class="section-wrap" style="padding-top:2rem">
+    <div class="sec-head fade-in">
+      <span class="sec-kicker">Career &amp; Academic Foundation</span>
+      <h2 class="sec-title">Experience &amp; <span>Education</span></h2>
+    </div>
+    <div class="exp-edu-grid fade-in">
+      <div class="panel-card">
+        <div class="panel-label">Professional Experience</div>
+        <div class="exp-item">
+          <div class="exp-top">
+            <span class="exp-role">AI Automation &amp; Robotics Data Intern</span>
+            <span class="exp-date">Sep 2025 to Jun 2026</span>
+          </div>
+          <div class="exp-org">Climate Robotics Network (Remote)</div>
+          <p class="exp-desc">Engineered automated verification and enrichment workflows using n8n and AI agents across 300+ global climate robotics startups, populating 20+ structured technical attributes per company and powering Power BI intelligence dashboards that cut research time by 40%.</p>
+        </div>
+        <div class="exp-item">
+          <div class="exp-top">
+            <span class="exp-role">Technical Support Specialist</span>
+            <span class="exp-date">Mar 2024 to Jul 2025</span>
+          </div>
+          <div class="exp-org">Mind Bridge / Ever Green (Lahore)</div>
+          <p class="exp-desc">Resolved 50+ complex technical escalations weekly with high CRM data integrity and streamlined diagnostic workflows to reduce average resolution time by 30%.</p>
+        </div>
+      </div>
+
+      <div class="panel-card">
+        <div class="panel-label">Education &amp; Certifications</div>
+        <div class="exp-item">
+          <div class="exp-top">
+            <span class="exp-role">BS Robotics Sciences &amp; Artificial Intelligence</span>
+            <span class="exp-date">5th Semester</span>
+          </div>
+          <div class="exp-org">The University of Lahore (Department of Intelligent Systems)</div>
+          <p class="exp-desc">Focused on ROS 2 Robotics Architecture, Autonomous Agents, Machine Learning across Numerical, Text, and Vision Modalities, and Embedded C++ Integration.</p>
+        </div>
+        <div class="exp-item">
+          <div class="exp-top">
+            <span class="exp-role">Technical Coursework &amp; Certifications</span>
+            <span class="exp-date">Verified</span>
+          </div>
+          <div class="exp-org">MIT 6.S191 Deep Learning &amp; Simplilearn</div>
+          <p class="exp-desc">Sequence Modeling with PyTorch LSTMs, Data Analytics with Python, and Applied Generative AI Workflows.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CONTACT -->
+  <section id="contact" class="section-wrap" style="padding-top:1.5rem;padding-bottom:4.5rem">
+    <div class="contact-banner fade-in">
+      <span class="sec-kicker">Collaborate Globally</span>
+      <h2 class="sec-title" style="margin-bottom:.65rem">Let&#39;s Build <span>Autonomous Systems</span></h2>
+      <p style="color:var(--muted);max-width:580px;margin:0 auto;font-size:.9rem">
+        Open to international remote internships, entry level Robotics Software and ROS 2 roles, and applied AI engineering collaborations.
+      </p>
+      <div class="contact-links">
+        <a href="mailto:zainrjzain@gmail.com" class="clink">&#9993; zainrjzain@gmail.com</a>
+        <a href="https://github.com/zainrjzain-code" target="_blank" rel="noopener" class="clink">&#128187; github.com/zainrjzain-code</a>
+        <a href="tel:+923249606697" class="clink">&#128222; +92 324 9606697</a>
+        <span class="clink">&#127757; Lahore, Pakistan (UTC+5)</span>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  Muhammad Zain ul Abideen &nbsp;&bull;&nbsp; Robotics &amp; Applied AI Engineer &nbsp;&bull;&nbsp; Verified Simulation &amp; Open Source Portfolio
+</footer>
+
+<!-- ARCHITECTURE FLOWCHART & VIDEO MODAL -->
+<div class="modal-backdrop" id="modalBackdrop" onclick="if(event.target===this)closeModal()">
+  <div class="modal-box">
+    <div class="modal-head">
+      <div class="modal-title" id="modalTitle">System Architecture</div>
+      <button class="modal-close" onclick="closeModal()">Close &#10005;</button>
+    </div>
+    <div id="modalContent"></div>
+  </div>
+</div>
+
+<script>
+// ===== ARCHITECTURE FLOWCHARTS (100% VERIFIED FROM ACTUAL REPOSITORY CODE) =====
+const FLOWCHARTS = {
+  safety: {
+    title: "ROS 2 Robot Safety & Obstacle Avoidance | Architecture Flowchart",
+    caption: "Verified 3 node pipeline from zainrjzain-code/ros2-robot-safety-obstacle-avoidance: operator commands never touch /cmd_vel directly and are continuously gated at 10 Hz against front LiDAR distance and monotonic watchdogs.",
+    svg: `<svg viewBox="0 0 920 320" xmlns="http://www.w3.org/2000/svg" font-family="Inter, Segoe UI, sans-serif">
+      <defs>
+        <linearGradient id="gCard" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#0b1d35"/><stop offset="100%" stop-color="#071324"/></linearGradient>
+        <marker id="arrC" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill="#23e8ff"/></marker>
+        <marker id="arrG" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill="#eab965"/></marker>
+      </defs>
+      <rect width="920" height="320" rx="14" fill="#040b17" stroke="rgba(234,185,101,0.25)"/>
+      <!-- Gazebo LiDAR -->
+      <rect x="28" y="42" width="185" height="86" rx="12" fill="url(#gCard)" stroke="#23e8ff" stroke-width="1.3"/>
+      <text x="120" y="72" fill="#23e8ff" font-size="12" font-weight="700" text-anchor="middle">GAZEBO 2D LIDAR</text>
+      <text x="120" y="93" fill="#eef7ff" font-size="11" text-anchor="middle">my_mobile_robot</text>
+      <text x="120" y="111" fill="#93b2cc" font-size="10" text-anchor="middle">/scan (BEST_EFFORT QoS)</text>
+      <!-- Teleop -->
+      <rect x="28" y="188" width="185" height="86" rx="12" fill="url(#gCard)" stroke="#eab965" stroke-width="1.3"/>
+      <text x="120" y="218" fill="#eab965" font-size="12" font-weight="700" text-anchor="middle">ARROW TELEOP NODE</text>
+      <text x="120" y="239" fill="#eef7ff" font-size="11" text-anchor="middle">arrow_teleop.py</text>
+      <text x="120" y="257" fill="#93b2cc" font-size="10" text-anchor="middle">Publishes /cmd_vel_raw</text>
+      <!-- Node 1: Obstacle Detector -->
+      <rect x="268" y="42" width="205" height="86" rx="12" fill="url(#gCard)" stroke="#23e8ff" stroke-width="1.3"/>
+      <text x="370" y="70" fill="#23e8ff" font-size="12" font-weight="700" text-anchor="middle">NODE 1: OBSTACLE DETECTOR</text>
+      <text x="370" y="91" fill="#eef7ff" font-size="10.5" text-anchor="middle">Front Cone (-30 deg to +30 deg)</text>
+      <text x="370" y="109" fill="#93b2cc" font-size="10" text-anchor="middle">REP 117 +inf Clear vs NaN Guard</text>
+      <!-- Node 2: Safety Controller -->
+      <rect x="528" y="106" width="195" height="114" rx="12" fill="url(#gCard)" stroke="#1ee6a8" stroke-width="1.5"/>
+      <text x="625" y="133" fill="#1ee6a8" font-size="12" font-weight="800" text-anchor="middle">NODE 2: SAFETY GATE</text>
+      <text x="625" y="153" fill="#eef7ff" font-size="10.5" text-anchor="middle">10 Hz Sole /cmd_vel Publisher</text>
+      <text x="625" y="172" fill="#ff7b8a" font-size="10" font-weight="700" text-anchor="middle">STOP &lt;= 0.5m  |  SLOW &lt;= 1.0m</text>
+      <text x="625" y="190" fill="#1ee6a8" font-size="10" font-weight="700" text-anchor="middle">ALLOW &gt; 1.0m (0.3x Slow Scale)</text>
+      <text x="625" y="207" fill="#93b2cc" font-size="9.5" text-anchor="middle">Watchdogs: 1.0s Scan / 0.5s Cmd</text>
+      <!-- Outputs -->
+      <rect x="765" y="52" width="132" height="76" rx="12" fill="url(#gCard)" stroke="#23e8ff" stroke-width="1.3"/>
+      <text x="831" y="82" fill="#23e8ff" font-size="11.5" font-weight="700" text-anchor="middle">ROBOT WHEELS</text>
+      <text x="831" y="103" fill="#eef7ff" font-size="10.5" text-anchor="middle">Verified /cmd_vel</text>
+      <rect x="765" y="192" width="132" height="76" rx="12" fill="url(#gCard)" stroke="#eab965" stroke-width="1.3"/>
+      <text x="831" y="220" fill="#eab965" font-size="11" font-weight="700" text-anchor="middle">NODE 3: REPORTER</text>
+      <text x="831" y="240" fill="#eef7ff" font-size="10" text-anchor="middle">/safety_status</text>
+      <text x="831" y="256" fill="#93b2cc" font-size="9.5" text-anchor="middle">Live State Monitor</text>
+      <!-- Arrows -->
+      <line x1="213" y1="85" x2="262" y2="85" stroke="#23e8ff" stroke-width="1.8" marker-end="url(#arrC)"/>
+      <path d="M 473 85 L 502 85 L 502 142 L 522 142" fill="none" stroke="#23e8ff" stroke-width="1.8" marker-end="url(#arrC)"/>
+      <text x="498" y="75" fill="#93b2cc" font-size="9.5" text-anchor="middle">ObstacleStatus.msg</text>
+      <path d="M 213 231 L 502 231 L 502 184 L 522 184" fill="none" stroke="#eab965" stroke-width="1.8" marker-end="url(#arrG)"/>
+      <path d="M 723 145 L 745 145 L 745 90 L 759 90" fill="none" stroke="#23e8ff" stroke-width="1.8" marker-end="url(#arrC)"/>
+      <path d="M 723 182 L 745 182 L 745 230 L 759 230" fill="none" stroke="#eab965" stroke-width="1.8" marker-end="url(#arrG)"/>
+    </svg>`
+  },
+  health: {
+    title: "ROS 2 Robot Health Monitoring System | Architecture Flowchart",
+    caption: "Verified multi package diagnostic pipeline from zainrjzain-code/ros2-robot-health-monitor: monitors 4 live Gazebo sensor topics using monotonic timestamps and exposes both 2 Hz continuous reports and asynchronous service diagnostics.",
+    svg: `<svg viewBox="0 0 920 310" xmlns="http://www.w3.org/2000/svg" font-family="Inter, Segoe UI, sans-serif">
+      <defs>
+        <linearGradient id="hCard" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#0b1d35"/><stop offset="100%" stop-color="#071324"/></linearGradient>
+        <marker id="hArrC" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill="#23e8ff"/></marker>
+        <marker id="hArrG" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill="#eab965"/></marker>
+      </defs>
+      <rect width="920" height="310" rx="14" fill="#040b17" stroke="rgba(234,185,101,0.25)"/>
+      <!-- 4 Sensors -->
+      <rect x="28" y="28" width="195" height="54" rx="10" fill="url(#hCard)" stroke="#23e8ff"/>
+      <text x="125" y="52" fill="#23e8ff" font-size="11.5" font-weight="700" text-anchor="middle">2D LiDAR (/scan)</text>
+      <text x="125" y="69" fill="#93b2cc" font-size="9.5" text-anchor="middle">sensor_msgs/LaserScan</text>
+      <rect x="28" y="96" width="195" height="54" rx="10" fill="url(#hCard)" stroke="#23e8ff"/>
+      <text x="125" y="120" fill="#23e8ff" font-size="11.5" font-weight="700" text-anchor="middle">IMU (/imu/data)</text>
+      <text x="125" y="137" fill="#93b2cc" font-size="9.5" text-anchor="middle">sensor_msgs/Imu</text>
+      <rect x="28" y="164" width="195" height="54" rx="10" fill="url(#hCard)" stroke="#23e8ff"/>
+      <text x="125" y="188" fill="#23e8ff" font-size="11.5" font-weight="700" text-anchor="middle">Wheels (/joint_states)</text>
+      <text x="125" y="205" fill="#93b2cc" font-size="9.5" text-anchor="middle">sensor_msgs/JointState</text>
+      <rect x="28" y="232" width="195" height="54" rx="10" fill="url(#hCard)" stroke="#eab965"/>
+      <text x="125" y="256" fill="#eab965" font-size="11.5" font-weight="700" text-anchor="middle">RGB Camera (/camera/image_raw)</text>
+      <text x="125" y="273" fill="#93b2cc" font-size="9.5" text-anchor="middle">Fault Tested Outage Stream</text>
+      <!-- Central Monitor Node -->
+      <rect x="315" y="84" width="250" height="142" rx="14" fill="url(#hCard)" stroke="#1ee6a8" stroke-width="1.5"/>
+      <text x="440" y="114" fill="#1ee6a8" font-size="12.5" font-weight="800" text-anchor="middle">NODE 1: sensor_health_monitor</text>
+      <text x="440" y="136" fill="#eef7ff" font-size="10.5" text-anchor="middle">qos_profile_sensor_data Subscribers</text>
+      <text x="440" y="156" fill="#eef7ff" font-size="10.5" text-anchor="middle">Records time.monotonic() per Stream</text>
+      <text x="440" y="176" fill="#eab965" font-size="10.5" font-weight="700" text-anchor="middle">0.5s Timer Checks Elapsed &lt;= 2.0s</text>
+      <text x="440" y="198" fill="#93b2cc" font-size="10" text-anchor="middle">Updates Custom RobotHealth.msg</text>
+      <!-- Node 2 & Node 3 -->
+      <rect x="655" y="54" width="235" height="84" rx="12" fill="url(#hCard)" stroke="#23e8ff" stroke-width="1.3"/>
+      <text x="772" y="82" fill="#23e8ff" font-size="12" font-weight="700" text-anchor="middle">NODE 2: robot_health_reporter</text>
+      <text x="772" y="102" fill="#eef7ff" font-size="10.5" text-anchor="middle">Topic: /robot/health (2 Hz)</text>
+      <text x="772" y="120" fill="#93b2cc" font-size="9.5" text-anchor="middle">Continuous Live Terminal Stream</text>
+      <rect x="655" y="174" width="235" height="84" rx="12" fill="url(#hCard)" stroke="#eab965" stroke-width="1.3"/>
+      <text x="772" y="202" fill="#eab965" font-size="12" font-weight="700" text-anchor="middle">NODE 3: robot_diagnostics</text>
+      <text x="772" y="222" fill="#eef7ff" font-size="10.5" text-anchor="middle">Service: /get_robot_health</text>
+      <text x="772" y="240" fill="#93b2cc" font-size="9.5" text-anchor="middle">Async GetRobotHealth.srv Client</text>
+      <!-- Connectors -->
+      <path d="M 223 55 L 275 55 L 275 125 L 309 125" fill="none" stroke="#23e8ff" stroke-width="1.6" marker-end="url(#hArrC)"/>
+      <path d="M 223 123 L 265 123 L 265 145 L 309 145" fill="none" stroke="#23e8ff" stroke-width="1.6" marker-end="url(#hArrC)"/>
+      <path d="M 223 191 L 265 191 L 265 168 L 309 168" fill="none" stroke="#23e8ff" stroke-width="1.6" marker-end="url(#hArrC)"/>
+      <path d="M 223 259 L 275 259 L 275 190 L 309 190" fill="none" stroke="#eab965" stroke-width="1.6" marker-end="url(#hArrG)"/>
+      <path d="M 565 130 L 610 130 L 610 96 L 649 96" fill="none" stroke="#23e8ff" stroke-width="1.8" marker-end="url(#hArrC)"/>
+      <path d="M 565 182 L 610 182 L 610 216 L 649 216" fill="none" stroke="#eab965" stroke-width="1.8" marker-end="url(#hArrG)"/>
+    </svg>`
+  },
+  blind: {
+    title: "BlindAssist AI Smart Glasses | Hardware & Cloud Audio Flowchart",
+    caption: "Verified architecture from zainrjzain-code/blind_assist_glasses: lightweight OV2640 frame capture on ESP32 CAM paired with YOLOv8s Worldv2 tracking, Temporal Scene Graph safety tiers, and 100% offline Piper Urdu TTS.",
+    svg: `<svg viewBox="0 0 920 290" xmlns="http://www.w3.org/2000/svg" font-family="Inter, Segoe UI, sans-serif">
+      <defs>
+        <linearGradient id="bCard" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#0b1d35"/><stop offset="100%" stop-color="#071324"/></linearGradient>
+        <marker id="bArr" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill="#23e8ff"/></marker>
+        <marker id="bArrG" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill="#eab965"/></marker>
+      </defs>
+      <rect width="920" height="290" rx="14" fill="#040b17" stroke="rgba(234,185,101,0.25)"/>
+      <rect x="24" y="92" width="150" height="104" rx="12" fill="url(#bCard)" stroke="#eab965" stroke-width="1.4"/>
+      <text x="99" y="124" fill="#eab965" font-size="12" font-weight="800" text-anchor="middle">ESP32 CAM</text>
+      <text x="99" y="145" fill="#eef7ff" font-size="10.5" text-anchor="middle">OV2640 VGA Stream</text>
+      <text x="99" y="164" fill="#93b2cc" font-size="9.5" text-anchor="middle">WiFi LAN / HTTPS Upload</text>
+      <text x="99" y="181" fill="#93b2cc" font-size="9.5" text-anchor="middle">Stale Frame Guard</text>
+
+      <rect x="206" y="92" width="156" height="104" rx="12" fill="url(#bCard)" stroke="#23e8ff" stroke-width="1.3"/>
+      <text x="284" y="124" fill="#23e8ff" font-size="11.5" font-weight="700" text-anchor="middle">ENHANCER &amp; YOLO</text>
+      <text x="284" y="145" fill="#eef7ff" font-size="10.5" text-anchor="middle">Bilateral + CLAHE v6</text>
+      <text x="284" y="164" fill="#eef7ff" font-size="10" text-anchor="middle">YOLOv8s Worldv2 (320px)</text>
+      <text x="284" y="181" fill="#93b2cc" font-size="9.5" text-anchor="middle">Velocity Object Tracker</text>
+
+      <rect x="394" y="92" width="166" height="104" rx="12" fill="url(#bCard)" stroke="#1ee6a8" stroke-width="1.4"/>
+      <text x="477" y="124" fill="#1ee6a8" font-size="11.5" font-weight="800" text-anchor="middle">SCENE GRAPH PLANNER</text>
+      <text x="477" y="145" fill="#eef7ff" font-size="10" text-anchor="middle">Left / Center / Right Zones</text>
+      <text x="477" y="164" fill="#eab965" font-size="10" font-weight="700" text-anchor="middle">Risk Score &amp; Approach Tier</text>
+      <text x="477" y="181" fill="#93b2cc" font-size="9.5" text-anchor="middle">Cautious Safe Defaults</text>
+
+      <rect x="592" y="92" width="146" height="104" rx="12" fill="url(#bCard)" stroke="#eab965" stroke-width="1.3"/>
+      <text x="665" y="124" fill="#eab965" font-size="11.5" font-weight="700" text-anchor="middle">OFFLINE URDU TTS</text>
+      <text x="665" y="145" fill="#eef7ff" font-size="10" text-anchor="middle">Piper ONNX Model</text>
+      <text x="665" y="164" fill="#eef7ff" font-size="10" text-anchor="middle">ur_PK fasih medium</text>
+      <text x="665" y="181" fill="#93b2cc" font-size="9.5" text-anchor="middle">Priority Interrupt Queue</text>
+
+      <rect x="770" y="42" width="128" height="84" rx="12" fill="url(#bCard)" stroke="#23e8ff" stroke-width="1.3"/>
+      <text x="834" y="72" fill="#23e8ff" font-size="11" font-weight="700" text-anchor="middle">HOST AUDIO</text>
+      <text x="834" y="91" fill="#eef7ff" font-size="9.5" text-anchor="middle">Zero Overlap Speaker</text>
+      <text x="834" y="108" fill="#93b2cc" font-size="9" text-anchor="middle">Live Review Console</text>
+
+      <rect x="770" y="162" width="128" height="84" rx="12" fill="url(#bCard)" stroke="#1ee6a8" stroke-width="1.3"/>
+      <text x="834" y="192" fill="#1ee6a8" font-size="11" font-weight="700" text-anchor="middle">MOBILE APP</text>
+      <text x="834" y="211" fill="#eef7ff" font-size="9.5" text-anchor="middle">FastAPI WebSocket</text>
+      <text x="834" y="228" fill="#93b2cc" font-size="9" text-anchor="middle">Bluetooth Headphones</text>
+
+      <line x1="174" y1="144" x2="200" y2="144" stroke="#eab965" stroke-width="1.8" marker-end="url(#bArrG)"/>
+      <line x1="362" y1="144" x2="388" y2="144" stroke="#23e8ff" stroke-width="1.8" marker-end="url(#bArr)"/>
+      <line x1="560" y1="144" x2="586" y2="144" stroke="#23e8ff" stroke-width="1.8" marker-end="url(#bArr)"/>
+      <path d="M 738 128 L 752 128 L 752 84 L 764 84" fill="none" stroke="#23e8ff" stroke-width="1.7" marker-end="url(#bArr)"/>
+      <path d="M 738 160 L 752 160 L 752 204 L 764 204" fill="none" stroke="#eab965" stroke-width="1.7" marker-end="url(#bArrG)"/>
+    </svg>`
+  },
+  ummah: {
+    title: "Ummah Watch Global Observatory | System Architecture Flowchart",
+    caption: "Verified production stack from zainrjzain-code/ummah-watch (live at ummah-watch.vercel.app): aggregates verified global humanitarian sources into a hardened serverless API, Supabase RLS database, and 4 language 3D observatory.",
+    svg: `<svg viewBox="0 0 920 290" xmlns="http://www.w3.org/2000/svg" font-family="Inter, Segoe UI, sans-serif">
+      <defs>
+        <linearGradient id="uCard" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#0b1d35"/><stop offset="100%" stop-color="#071324"/></linearGradient>
+        <marker id="uArr" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill="#eab965"/></marker>
+        <marker id="uArrC" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill="#23e8ff"/></marker>
+      </defs>
+      <rect width="920" height="290" rx="14" fill="#040b17" stroke="rgba(234,185,101,0.25)"/>
+      <rect x="26" y="78" width="185" height="132" rx="12" fill="url(#uCard)" stroke="#eab965" stroke-width="1.3"/>
+      <text x="118" y="108" fill="#eab965" font-size="11.5" font-weight="800" text-anchor="middle">VERIFIED DATA SOURCES</text>
+      <text x="118" y="131" fill="#eef7ff" font-size="10" text-anchor="middle">UN OCHA &bull; UNHCR &bull; IPC</text>
+      <text x="118" y="151" fill="#eef7ff" font-size="10" text-anchor="middle">World Bank &bull; OpenAlex</text>
+      <text x="118" y="171" fill="#eef7ff" font-size="10" text-anchor="middle">BBC &bull; Guardian &bull; ReliefWeb</text>
+      <text x="118" y="191" fill="#93b2cc" font-size="9.5" text-anchor="middle">57 Nations + 13 Minorities</text>
+
+      <rect x="252" y="78" width="200" height="132" rx="12" fill="url(#uCard)" stroke="#23e8ff" stroke-width="1.4"/>
+      <text x="352" y="108" fill="#23e8ff" font-size="11.5" font-weight="800" text-anchor="middle">PYTHON SERVERLESS API</text>
+      <text x="352" y="131" fill="#eef7ff" font-size="10" text-anchor="middle">Direct vs Indirect Impact Engine</text>
+      <text x="352" y="151" fill="#eef7ff" font-size="10" text-anchor="middle">PBKDF2 + HMAC Auth Cookies</text>
+      <text x="352" y="171" fill="#eef7ff" font-size="10" text-anchor="middle">Magic Byte KYB File Validation</text>
+      <text x="352" y="191" fill="#93b2cc" font-size="9.5" text-anchor="middle">Vercel Hardened Endpoints</text>
+
+      <rect x="492" y="78" width="176" height="132" rx="12" fill="url(#uCard)" stroke="#1ee6a8" stroke-width="1.3"/>
+      <text x="580" y="108" fill="#1ee6a8" font-size="11.5" font-weight="800" text-anchor="middle">SUPABASE POSTGRESQL</text>
+      <text x="580" y="131" fill="#eef7ff" font-size="10" text-anchor="middle">Row Level Security (RLS)</text>
+      <text x="580" y="151" fill="#eef7ff" font-size="10" text-anchor="middle">KYB Support Moderation</text>
+      <text x="580" y="171" fill="#eef7ff" font-size="10" text-anchor="middle">Role Based Admin Queue</text>
+      <text x="580" y="191" fill="#93b2cc" font-size="9.5" text-anchor="middle">Tracked Reference IDs</text>
+
+      <rect x="708" y="78" width="186" height="132" rx="12" fill="url(#uCard)" stroke="#eab965" stroke-width="1.4"/>
+      <text x="801" y="108" fill="#eab965" font-size="11.5" font-weight="800" text-anchor="middle">3D GLOBAL OBSERVATORY</text>
+      <text x="801" y="131" fill="#eef7ff" font-size="10" text-anchor="middle">Orthographic 3D Globe</text>
+      <text x="801" y="151" fill="#eef7ff" font-size="10" text-anchor="middle">6 Domain Synergy Matcher</text>
+      <text x="801" y="171" fill="#eef7ff" font-size="10" text-anchor="middle">Crisis &amp; Prophetic Playbooks</text>
+      <text x="801" y="191" fill="#1ee6a8" font-size="9.5" font-weight="700" text-anchor="middle">EN &bull; Roman Urdu &bull; UR &bull; AR</text>
+
+      <line x1="211" y1="144" x2="246" y2="144" stroke="#eab965" stroke-width="1.8" marker-end="url(#uArr)"/>
+      <line x1="452" y1="144" x2="486" y2="144" stroke="#23e8ff" stroke-width="1.8" marker-end="url(#uArrC)"/>
+      <line x1="668" y1="144" x2="702" y2="144" stroke="#eab965" stroke-width="1.8" marker-end="url(#uArr)"/>
+    </svg>`
+  }
+};
+
+function openFlowModal(key) {
+  const item = FLOWCHARTS[key];
+  if (!item) return;
+  document.getElementById('modalTitle').textContent = item.title;
+  document.getElementById('modalContent').innerHTML = `
+    <div class="flow-wrap">${item.svg}</div>
+    <p class="flow-caption">${item.caption}</p>
+  `;
+  document.getElementById('modalBackdrop').classList.add('open');
+}
+
+function openVideoModal(title, src) {
+  document.getElementById('modalTitle').innerHTML = title;
+  document.getElementById('modalContent').innerHTML = `
+    <video class="modal-video" controls autoplay playsinline>
+      <source src="${src}" type="video/mp4">
+    </video>
+  `;
+  document.getElementById('modalBackdrop').classList.add('open');
+}
+
+function closeModal() {
+  const bd = document.getElementById('modalBackdrop');
+  bd.classList.remove('open');
+  document.getElementById('modalContent').innerHTML = '';
+}
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+
+// ===== CATEGORY FILTERING =====
+document.querySelectorAll('.fbtn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.fbtn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    const f = btn.dataset.filter;
+    document.querySelectorAll('[data-cat]').forEach(card => {
+      card.style.display = (f === 'all' || card.dataset.cat === f) ? '' : 'none';
+    });
+  });
+});
+
+// ===== CARD LUXURY SPOTLIGHT HOVER =====
+document.querySelectorAll('.pcard').forEach(card => {
+  card.addEventListener('mousemove', e => {
+    const r = card.getBoundingClientRect();
+    card.style.setProperty('--mx', (e.clientX - r.left) + 'px');
+    card.style.setProperty('--my', (e.clientY - r.top) + 'px');
+  });
+});
+
+// ===== THREE.JS LUXURY AUTONOMY SCENE =====
+(function(){
+  const canvas = document.getElementById('canvas3d');
+  if (!canvas || typeof THREE === 'undefined') return;
+  const renderer = new THREE.WebGLRenderer({canvas, alpha: true, antialias: true});
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(58, window.innerWidth / window.innerHeight, 0.1, 1000);
+  camera.position.z = 28;
+
+  const N = 1100;
+  const pos = new Float32Array(N * 3);
+  const col = new Float32Array(N * 3);
+  for (let i = 0; i < N; i++) {
+    pos[i*3]   = (Math.random() - 0.5) * 92;
+    pos[i*3+1] = (Math.random() - 0.5) * 92;
+    pos[i*3+2] = (Math.random() - 0.5) * 52;
+    const isGold = i % 3 === 0;
+    col[i*3]   = isGold ? 0.92 : 0.14;
+    col[i*3+1] = isGold ? 0.73 : 0.88;
+    col[i*3+2] = isGold ? 0.40 : 1.00;
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
+  const pts = new THREE.Points(geo, new THREE.PointsMaterial({size: 0.14, vertexColors: true, transparent: true, opacity: 0.55}));
+  scene.add(pts);
+
+  const core = new THREE.Mesh(
+    new THREE.IcosahedronGeometry(4.2, 1),
+    new THREE.MeshBasicMaterial({color: 0xeab965, wireframe: true, opacity: 0.08, transparent: true})
+  );
+  core.position.set(14, 3, -12);
+  scene.add(core);
+
+  [0, Math.PI / 3, (Math.PI * 2) / 3].forEach((a, i) => {
+    const rm = new THREE.MeshBasicMaterial({color: i === 1 ? 0xeab965 : 0x23e8ff, opacity: 0.13, transparent: true});
+    const r = new THREE.Mesh(new THREE.TorusGeometry(6.4, 0.02, 8, 84), rm);
+    r.position.set(14, 3, -12);
+    r.rotation.x = a; r.rotation.y = a * 0.5;
+    r.userData.speed = 0.18 + i * 0.12;
+    scene.add(r);
+  });
+
+  let mx = 0, my = 0;
+  window.addEventListener('mousemove', e => {
+    mx = (e.clientX / window.innerWidth - 0.5) * 2;
+    my = (e.clientY / window.innerHeight - 0.5) * 2;
+  });
+
+  let t = 0;
+  function animate() {
+    requestAnimationFrame(animate);
+    t += 0.0035;
+    pts.rotation.y = t * 0.05 + mx * 0.06;
+    pts.rotation.x = t * 0.02 + my * 0.03;
+    core.rotation.y = t * 0.3;
+    core.rotation.x = t * 0.15;
+    scene.children.forEach(c => { if (c.userData.speed) c.rotation.z += c.userData.speed * 0.008; });
+    camera.position.x = mx * 1.2;
+    camera.position.y = -my * 1.0;
+    camera.lookAt(0, 0, 0);
+    renderer.render(scene, camera);
+  }
+  animate();
+
+  window.addEventListener('resize', () => {
+    camera.aspect = window.innerWidth / window.innerHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(window.innerWidth, window.innerHeight);
+  });
+})();
+
+// ===== SMOOTH CURSOR & AI FOLLOWER =====
+const co = document.getElementById('cursor-outer');
+const ci = document.getElementById('cursor-inner');
+const bot = document.getElementById('ai-bot');
+const pupilL = document.getElementById('pupil-l');
+const pupilR = document.getElementById('pupil-r');
+let cx = window.innerWidth / 2, cy = window.innerHeight / 2, ocx = cx, ocy = cy, bx = 160, by = 160;
+document.addEventListener('mousemove', e => { cx = e.clientX; cy = e.clientY; });
+
+function animUI() {
+  ocx += (cx - ocx) * 0.15;
+  ocy += (cy - ocy) * 0.15;
+  co.style.left = ocx + 'px'; co.style.top = ocy + 'px';
+  ci.style.left = cx + 'px';  ci.style.top = cy + 'px';
+
+  bx += (cx - bx) * 0.04;
+  by += (cy - by) * 0.04;
+  const dx = cx - bx, dy = cy - by;
+  const dist = Math.sqrt(dx * dx + dy * dy) || 1;
+  const ox = dist > 5 ? (-dx / dist) * 62 : 0;
+  const oy = dist > 5 ? (-dy / dist) * 62 : 0;
+  bot.style.left = (bx + ox) + 'px';
+  bot.style.top  = (by + oy) + 'px';
+  const ang = (Math.atan2(dy, dx) * 180) / Math.PI + 90;
+  bot.style.transform = `translate(-50%, -50%) rotate(${ang * 0.12}deg)`;
+  pupilL.setAttribute('cx', 20 + (dx / dist) * 1.4);
+  pupilL.setAttribute('cy', 25 + (dy / dist) * 1.4);
+  pupilR.setAttribute('cx', 34 + (dx / dist) * 1.4);
+  pupilR.setAttribute('cy', 25 + (dy / dist) * 1.4);
+  requestAnimationFrame(animUI);
+}
+animUI();
+
+document.querySelectorAll('a, button, .pcard, .stat-card').forEach(el => {
+  el.addEventListener('mouseenter', () => {
+    co.style.width = '48px'; co.style.height = '48px';
+    co.style.background = 'rgba(234,185,101,0.08)';
+  });
+  el.addEventListener('mouseleave', () => {
+    co.style.width = '34px'; co.style.height = '34px';
+    co.style.background = 'transparent';
+  });
+});
+
+// ===== SCROLL REVEAL =====
+const obs = new IntersectionObserver(entries => {
+  entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+}, {threshold: 0.08});
+document.querySelectorAll('.fade-in').forEach(el => obs.observe(el));
+</script>
+</body>
+</html>
