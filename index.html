@@ -576,6 +576,9 @@ html,body{width:100%;min-height:100%;overflow-x:hidden;background:var(--mb);font
   .project-card{padding:40px 24px !important}
 }
 
+
+.about{pointer-events:none}
+.about-content.visible{pointer-events:auto}
 </style>
 </head>
 <body>
@@ -906,7 +909,7 @@ html,body{width:100%;min-height:100%;overflow-x:hidden;background:var(--mb);font
       <div class="visual-stack">
         <div class="video-frame">
           <span class="vid-badge">REAL GAZEBO LIDAR SIMULATION</span>
-          <video autoplay muted loop playsinline preload="metadata" poster="assets/safety_poster.png">
+          <video class="proj-auto-vid" muted loop playsinline preload="none" poster="assets/safety_poster.png">
             <source src="assets/robot_safety_demo.mp4" type="video/mp4">
           </video>
           <button class="vid-expand" onclick="openRedVideo('ROS 2 Robot Safety &amp; Obstacle Avoidance (Gazebo Simulation)', 'assets/robot_safety_demo.mp4')">&#9654; Full Screen</button>
@@ -959,7 +962,7 @@ html,body{width:100%;min-height:100%;overflow-x:hidden;background:var(--mb);font
       <div class="visual-stack">
         <div class="video-frame">
           <span class="vid-badge">LIVE 3D ROBOT URDF &amp; DIAGNOSTICS</span>
-          <video autoplay muted loop playsinline preload="metadata" poster="assets/health_poster.png">
+          <video class="proj-auto-vid" muted loop playsinline preload="none" poster="assets/health_poster.png">
             <source src="assets/robot_health_demo.mp4" type="video/mp4">
           </video>
           <button class="vid-expand" onclick="openRedVideo('ROS 2 Robot Health Monitor (Live 3D URDF &amp; Diagnostics)', 'assets/robot_health_demo.mp4')">&#9654; Full Screen</button>
@@ -1013,7 +1016,7 @@ html,body{width:100%;min-height:100%;overflow-x:hidden;background:var(--mb);font
       <div class="visual-stack">
         <div class="video-frame">
           <span class="vid-badge">YOLOV8 SCENE GRAPH + URDU VOICE</span>
-          <video autoplay muted loop playsinline preload="metadata" poster="assets/blind_assist_poster.jpg">
+          <video class="proj-auto-vid" muted loop playsinline preload="none" poster="assets/blind_assist_poster.jpg">
             <source src="assets/blind_assist_demo.mp4" type="video/mp4">
           </video>
           <button class="vid-expand" onclick="openRedVideo('BlindAssist AI Smart Glasses (With Offline Urdu Voice Alerts)', 'assets/blind_assist_demo.mp4')">&#9654; Play With Sound</button>
@@ -1069,7 +1072,7 @@ html,body{width:100%;min-height:100%;overflow-x:hidden;background:var(--mb);font
       <div class="visual-stack">
         <div class="video-frame">
           <span class="vid-badge">3D GLOBAL OBSERVATORY FILM</span>
-          <video autoplay muted loop playsinline preload="metadata" poster="assets/ummah_watch_poster.jpg">
+          <video class="proj-auto-vid" muted loop playsinline preload="none" poster="assets/ummah_watch_poster.jpg">
             <source src="assets/ummah_watch_demo.mp4" type="video/mp4">
           </video>
           <button class="vid-expand" onclick="openRedVideo('Ummah Watch Global Intelligence Observatory', 'assets/ummah_watch_demo.mp4')">&#9654; Play With Sound</button>
@@ -2014,6 +2017,25 @@ window.filterRedProjects = function(cat, btn){
     }
   });
 };
+
+(function(){
+  var vids = document.querySelectorAll('.proj-auto-vid');
+  if(!('IntersectionObserver' in window)){
+    vids.forEach(function(v){ v.play().catch(function(){}); });
+    return;
+  }
+  var vObs = new IntersectionObserver(function(entries){
+    entries.forEach(function(e){
+      if(e.isIntersecting){
+        var p = e.target.play();
+        if(p && p.catch) p.catch(function(){});
+      } else {
+        e.target.pause();
+      }
+    });
+  }, { rootMargin: '200px 0px', threshold: 0.05 });
+  vids.forEach(function(v){ vObs.observe(v); });
+})();
 </script>
 
 </body>
